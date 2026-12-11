@@ -89,9 +89,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:title", content: "Dearly Noted" },
       { property: "og:description", content: "Little letters, sealed with warmth." },
       { property: "og:type", content: "website" },
-      { property: "og:image", content: "https://vercel.app" },
+      { property: "og:image", content: "https://dearlynoted.uk" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:image", content: "https://vercel.app" },
+      { name: "twitter:image", content: "https://dearlynoted.uk" },
     ],   
     links: [
       {
