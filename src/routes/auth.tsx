@@ -76,7 +76,7 @@ function AuthPage() {
           >
             {busy === "google" ? "Opening Google…" : "Continue with Google"}
           </Button>
-          <Button
+          {/* <Button
             variant="paper"
             size="xl"
             className="w-full"
@@ -84,7 +84,7 @@ function AuthPage() {
             onClick={() => signIn("lovable")}
           >
             {busy === "lovable" ? "Opening Lovable…" : "Continue with Lovable"}
-          </Button>
+          </Button> */}
         </div>
         <p className="font-display text-sm italic text-muted-foreground">
           Signing in is optional — you can always write a letter as a guest.
