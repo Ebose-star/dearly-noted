@@ -28,3 +28,8 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Letters are written and read only through the `create_letter` / `get_letter` database functions, called from server functions in `src/lib/letters.functions.ts`; the `letters` table has no access policies. Why: a letter must be readable only by someone holding its link, never listable.
+- Paper, font and seal choices live in `src/lib/letter-options.ts` and map to CSS classes defined in `src/styles.css`; add a new option in both places (and the table's check constraint). Why: one source of truth shared by editor, envelope and reader.
