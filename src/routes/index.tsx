@@ -56,7 +56,7 @@ function OptionRow({ label, children }: { label: string; children: ReactNode }) 
       <p className="mb-2 font-display text-sm italic tracking-wide text-muted-foreground">
         {label}
       </p>
-      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1">{children}</div>
+      <div className="flex flex-wrap gap-2">{children}</div>
     </div>
   );
 }
@@ -76,7 +76,7 @@ function Chip({
       aria-pressed={active}
       onClick={onClick}
       className={cn(
-        "flex shrink-0 items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-all duration-300",
+        "flex max-w-full items-center gap-2 rounded-full border px-3 py-1.5 text-sm transition-all duration-300",
         active
           ? "border-primary bg-primary text-primary-foreground shadow-[var(--shadow-paper)]"
           : "border-border bg-card/70 text-foreground hover:border-kraft-deep/60 hover:bg-accent/50",
