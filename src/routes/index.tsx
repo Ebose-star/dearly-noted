@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Check, Copy } from "lucide-react";
 import { toast } from "sonner";
 
+import { AccountLink } from "@/components/AccountLink";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -26,7 +27,9 @@ import {
   type PaperId,
   type SealId,
 } from "@/lib/letter-options";
+import { useAuth } from "@/lib/auth-context";
 import { createLetter } from "@/lib/letters.functions";
+import { addPendingClaim } from "@/lib/pending-claims";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -98,6 +101,8 @@ function Index() {
   const [secret, setSecret] = useState("");
   const [sealing, setSealing] = useState(false);
   const [letterId, setLetterId] = useState<string | null>(null);
+  const [savedToBox, setSavedToBox] = useState(false);
+  const { session } = useAuth();
   const [copied, setCopied] = useState(false);
   const messageRef = useRef<HTMLTextAreaElement>(null);
   const createLetterFn = useServerFn(createLetter);
@@ -129,7 +134,7 @@ function Index() {
     }
     setSealing(true);
     try {
-      const { id } = await createLetterFn({
+      const { id, claimToken } = await createLetterFn({
         data: {
           recipient,
           message,
@@ -140,6 +145,8 @@ function Index() {
           ...(hasSecret ? { secret } : {}),
         },
       });
+      if (claimToken) addPendingClaim({ id, token: claimToken });
+      setSavedToBox(claimToken === null && session !== null);
       setCopied(false);
       setLetterId(id);
     } catch (error) {
@@ -161,7 +168,10 @@ function Index() {
   };
 
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-8 px-4 py-10 sm:py-14">
+    <main className="mx-auto flex min-h-screen w-full max-w-xl flex-col gap-8 px-4 pb-10 pt-4 sm:pb-14">
+      <div className="-mb-4">
+        <AccountLink />
+      </div>
       <Wordmark />
 
       <section
@@ -319,6 +329,22 @@ function Index() {
                 Preview Card
               </Link>
             </Button>
+          )}
+          {savedToBox ? (
+            <p className="text-center font-display text-base italic text-muted-foreground">
+              Saved to your{" "}
+              <Link to="/keepsake-box" className="underline underline-offset-4 hover:text-foreground">
+                keepsake box
+              </Link>
+              .
+            </p>
+          ) : (
+            <p className="text-center font-display text-base italic text-muted-foreground">
+              <Link to="/auth" className="underline underline-offset-4 hover:text-foreground">
+                Sign in
+              </Link>{" "}
+              to save this letter to your keepsake box.
+            </p>
           )}
         </DialogContent>
       </Dialog>

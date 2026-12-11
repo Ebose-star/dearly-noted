@@ -16,38 +16,50 @@ export type Database = {
     Tables: {
       letters: {
         Row: {
+          claim_token: string
           created_at: string
+          first_opened_at: string | null
           font: string
           id: string
           message: string
+          open_count: number
           paper: string
           recipient: string
           seal: string
           secret_message: string | null
           sender: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
+          claim_token?: string
           created_at?: string
+          first_opened_at?: string | null
           font?: string
           id?: string
           message: string
+          open_count?: number
           paper?: string
           recipient: string
           seal?: string
           secret_message?: string | null
           sender: string
+          user_id?: string | null
         }
         Update: {
+          claim_token?: string
           created_at?: string
+          first_opened_at?: string | null
           font?: string
           id?: string
           message?: string
+          open_count?: number
           paper?: string
           recipient?: string
           seal?: string
           secret_message?: string | null
           sender?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -56,6 +68,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      claim_letter: {
+        Args: { _claim_token: string; _id: string }
+        Returns: boolean
+      }
       create_letter: {
         Args: {
           _font: string
@@ -68,6 +84,7 @@ export type Database = {
         }
         Returns: string
       }
+      get_admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_letter: {
         Args: { _id: string }
         Returns: {
@@ -80,6 +97,35 @@ export type Database = {
           seal: string
           secret_message: string
           sender: string
+        }[]
+      }
+      get_my_letters: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          created_at: string
+          first_opened_at: string
+          font: string
+          id: string
+          paper: string
+          preview: string
+          recipient: string
+          seal: string
+        }[]
+      }
+      mark_letter_opened: { Args: { _id: string }; Returns: undefined }
+      seal_letter: {
+        Args: {
+          _font: string
+          _message: string
+          _paper: string
+          _recipient: string
+          _seal: string
+          _secret_message: string
+          _sender: string
+        }
+        Returns: {
+          claim_token: string
+          id: string
         }[]
       }
     }

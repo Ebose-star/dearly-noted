@@ -8,6 +8,13 @@
       "when": 1797021115200,
       "tag": "0000_create_letters",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797023162756,
+      "tag": "0001_keepsake_box_and_stats",
+      "breakpoints": true
     }
   ]
 }

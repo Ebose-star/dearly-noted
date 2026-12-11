@@ -31,5 +31,9 @@ use the editor.
 
 ## Project rules
 
-- Letters are written and read only through the `create_letter` / `get_letter` database functions, called from server functions in `src/lib/letters.functions.ts`; the `letters` table has no access policies. Why: a letter must be readable only by someone holding its link, never listable.
+- Letters are reached only through security-definer database functions (`seal_letter`, `get_letter`, `get_my_letters`, `claim_letter`, `mark_letter_opened`) called from server functions in `src/lib/letters.functions.ts`; the `letters` table has no access policies. Why: a letter must be readable only by someone holding its link or by its signed-in sender, never listable by others.
+- Sign-in is optional everywhere: letter server functions accept guests and use the caller's session only when a valid bearer is present; only routes under `src/routes/_authenticated/` require it. Why: the homepage must stay fully usable without an account.
+- `src/lib/auth-context.tsx` holds the app's single `onAuthStateChange` listener; read the session with `useAuth()` instead of subscribing again. Why: competing listeners thrash the router and query cache.
+- Guest letters are attached to an account only via the letter's claim token, stored in the browser by `src/lib/pending-claims.ts` and redeemed on the keepsake box page. Why: holding a letter's link must not be enough to take ownership of it.
+- Creator stats come from `get_admin_stats` (service role only) behind a passcode checked on the server against the `ADMIN_STATS_PASSCODE` secret; never compare it in browser code. Why: the passcode and totals must not ship to the client.
 - Paper, font and seal choices live in `src/lib/letter-options.ts` and map to CSS classes defined in `src/styles.css`; add a new option in both places (and the table's check constraint). Why: one source of truth shared by editor, envelope and reader.

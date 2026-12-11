@@ -10,6 +10,10 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AdminStatsRouteImport } from './routes/admin-stats'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedKeepsakeBoxRouteImport } from './routes/_authenticated/keepsake-box'
 import { Route as LetterLetterIdRouteImport } from './routes/letter.$letterId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -17,6 +21,26 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminStatsRoute = AdminStatsRouteImport.update({
+  id: '/admin-stats',
+  path: '/admin-stats',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedKeepsakeBoxRoute =
+  AuthenticatedKeepsakeBoxRouteImport.update({
+    id: '/keepsake-box',
+    path: '/keepsake-box',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const LetterLetterIdRoute = LetterLetterIdRouteImport.update({
   id: '/letter/$letterId',
   path: '/letter/$letterId',
@@ -25,27 +49,48 @@ const LetterLetterIdRoute = LetterLetterIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/admin-stats': typeof AdminStatsRoute
+  '/auth': typeof AuthRoute
+  '/keepsake-box': typeof AuthenticatedKeepsakeBoxRoute
   '/letter/$letterId': typeof LetterLetterIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/admin-stats': typeof AdminStatsRoute
+  '/auth': typeof AuthRoute
+  '/keepsake-box': typeof AuthenticatedKeepsakeBoxRoute
   '/letter/$letterId': typeof LetterLetterIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/admin-stats': typeof AdminStatsRoute
+  '/auth': typeof AuthRoute
+  '/_authenticated/keepsake-box': typeof AuthenticatedKeepsakeBoxRoute
   '/letter/$letterId': typeof LetterLetterIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/letter/$letterId'
+  fullPaths:
+    '/' | '/admin-stats' | '/auth' | '/keepsake-box' | '/letter/$letterId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/letter/$letterId'
-  id: '__root__' | '/' | '/letter/$letterId'
+  to: '/' | '/admin-stats' | '/auth' | '/keepsake-box' | '/letter/$letterId'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/admin-stats'
+    | '/auth'
+    | '/_authenticated/keepsake-box'
+    | '/letter/$letterId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AdminStatsRoute: typeof AdminStatsRoute
+  AuthRoute: typeof AuthRoute
   LetterLetterIdRoute: typeof LetterLetterIdRoute
 }
 
@@ -58,6 +103,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin-stats': {
+      id: '/admin-stats'
+      path: '/admin-stats'
+      fullPath: '/admin-stats'
+      preLoaderRoute: typeof AdminStatsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/keepsake-box': {
+      id: '/_authenticated/keepsake-box'
+      path: '/keepsake-box'
+      fullPath: '/keepsake-box'
+      preLoaderRoute: typeof AuthenticatedKeepsakeBoxRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/letter/$letterId': {
       id: '/letter/$letterId'
       path: '/letter/$letterId'
@@ -68,8 +141,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedKeepsakeBoxRoute: typeof AuthenticatedKeepsakeBoxRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedKeepsakeBoxRoute: AuthenticatedKeepsakeBoxRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AdminStatsRoute: AdminStatsRoute,
+  AuthRoute: AuthRoute,
   LetterLetterIdRoute: LetterLetterIdRoute,
 }
 export const routeTree = rootRouteImport

@@ -1,5 +1,6 @@
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -8,7 +9,7 @@ import { PaperSheet } from "@/components/letter/PaperSheet";
 import { ScratchReveal } from "@/components/letter/ScratchReveal";
 import { WaxSeal } from "@/components/letter/WaxSeal";
 import { Wordmark } from "@/components/letter/Wordmark";
-import { getLetter } from "@/lib/letters.functions";
+import { getLetter, markLetterOpened } from "@/lib/letters.functions";
 
 const letterQueryOptions = (id: string) =>
   queryOptions({
@@ -66,6 +67,7 @@ function LetterPage() {
   const { data: letter } = useSuspenseQuery(letterQueryOptions(letterId));
   const [stage, setStage] = useState<EnvelopeStage | "reading">("sealed");
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const markOpened = useServerFn(markLetterOpened);
 
   useEffect(() => {
     const pending = timers.current;
@@ -77,6 +79,8 @@ function LetterPage() {
   const open = () => {
     if (stage !== "sealed") return;
     setStage("breaking");
+    // Counted for the creator's stats; never blocks the letter from opening.
+    markOpened({ data: { id: letterId } }).catch(() => undefined);
     const steps: [EnvelopeStage | "reading", number][] = [
       ["opening", 650],
       ["rising", 1450],
