@@ -121,6 +121,7 @@ function RootShell({ children }: { children: ReactNode }) {
       </head>
       <body>
         {children}
+        <script defer src="/_vercel/insights/script.js"></script>
         <Scripts />
       </body>
     </html>
